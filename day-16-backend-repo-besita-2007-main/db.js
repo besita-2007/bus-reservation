@@ -35,7 +35,7 @@ const init = async () => {
     CREATE TABLE IF NOT EXISTS bookings (
       id SERIAL PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      bus_id INTEGER NOT NULL REFERENCES buses(id) ON DELETE CASCADE,
+      bus_id INTEGER NOT NULL,
       seats INTEGER[] NOT NULL,
       from_city TEXT,
       to_city TEXT,

@@ -6,7 +6,19 @@ const db = require("./db");
 
 const app = express();
 app.use(cors({
-  origin: process.env.FRONTEND_URL || "*",
+  origin: function(origin, callback) {
+    // allow Vercel deployments, localhost, and the set FRONTEND_URL
+    const allowed = [
+      process.env.FRONTEND_URL,
+      "http://localhost:3000",
+    ].filter(Boolean);
+
+    if (!origin || allowed.some(u => origin.startsWith(u)) || origin.endsWith(".vercel.app")) {
+      callback(null, true);
+    } else {
+      callback(new Error("Not allowed by CORS"));
+    }
+  },
   credentials: true,
 }));
 app.use(express.json());
