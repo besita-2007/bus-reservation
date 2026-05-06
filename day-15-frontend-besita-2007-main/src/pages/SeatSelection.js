@@ -19,23 +19,25 @@ function SeatSelection() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [busRes, bookedRes] = await Promise.all([
-          fetch("/bus-data.json"),
-          fetch(`${process.env.REACT_APP_API_URL || ""}/api/bookings/booked-seats?busId=${busId}&date=${date}`),
-        ]);
-
+        const busRes = await fetch("/bus-data.json");
         const busData = await busRes.json();
         const found = busData.buses.find(b => b.id === parseInt(busId));
         setBus(found || null);
-
-        if (bookedRes.ok && bookedRes.headers.get("content-type")?.includes("application/json")) {
-          const bookedData = await bookedRes.json();
-          setBookedSeats((bookedData.bookedSeats || []).map(Number));
-        }
       } catch (err) {
         setError(err.message);
       } finally {
         setLoading(false);
+      }
+
+      // fetch booked seats separately so backend being slow/down doesn't break the page
+      try {
+        const bookedRes = await fetch(`${process.env.REACT_APP_API_URL || ""}/api/bookings/booked-seats?busId=${busId}&date=${date}`);
+        if (bookedRes.ok && bookedRes.headers.get("content-type")?.includes("application/json")) {
+          const bookedData = await bookedRes.json();
+          setBookedSeats((bookedData.bookedSeats || []).map(Number));
+        }
+      } catch {
+        // backend unavailable, seats will show as all available
       }
     };
 

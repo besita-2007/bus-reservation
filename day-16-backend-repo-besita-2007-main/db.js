@@ -9,6 +9,7 @@ if (!connectionString) {
 
 const pool = new Pool({
   connectionString,
+  ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: false } : false,
 });
 
 const init = async () => {
