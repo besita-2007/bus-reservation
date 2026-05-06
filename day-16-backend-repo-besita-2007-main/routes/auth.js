@@ -27,12 +27,15 @@ router.post("/register", async (req, res) => {
 router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
+    console.log("Login attempt for:", email);
 
     const user = await User.findByEmail(email);
+    console.log("User found:", user ? "yes" : "no");
     if (!user)
       return res.status(400).json({ message: "Invalid email" });
 
     const isMatch = await bcrypt.compare(password, user.password);
+    console.log("Password match:", isMatch);
     if (!isMatch)
       return res.status(400).json({ message: "Invalid password" });
 
@@ -51,6 +54,7 @@ router.post("/login", async (req, res) => {
       },
     });
   } catch (err) {
+    console.log("Login error:", err.message);
     res.status(500).json({ error: err.message });
   }
 });
